@@ -12,6 +12,9 @@ jobs:
     strategy:
       matrix:
         node-version: [22.x]
+    defaults:
+      run:
+        working-directory: ./vite-project
     steps:
       - uses: actions/checkout@v4
       - name: Use Node.js ${{ matrix.node-version }}
