@@ -1,4 +1,9 @@
 {
+  "name": "backend-server",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+ 
   "dependencies": {
     "mongodb": "^6.3.0"
   }
