@@ -1,6 +1,6 @@
 import { Fragment } from 'react'
 import PropTypes from 'prop-types'
-import { Post } from './posts.jsx'
+import { Post } from './Posts.jsx'
 export function PostList({ posts = [] }) {
   return (
     <div>
