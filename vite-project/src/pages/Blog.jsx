@@ -38,7 +38,7 @@ const [sortOrder, setSortOrder] = useState('descending')
         orderValue = {sortOrder}
         onOrderChange = { (orderValue) => setSortOrder(orderValue)}
         /> */}
-      {/* <hr /> */}
+      <hr />
       <PostList posts={posts} />
     </div>
   )
