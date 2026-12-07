@@ -6,6 +6,8 @@ import {
 
 } from "../services/posts.js";
 
+import { requireAuth } from '../../middleware/jwt.js'
+
 export function postsRoutes(app) {
   
   app.get("/api/v1/posts", async (req, res) => {
@@ -42,9 +44,9 @@ export function postsRoutes(app) {
   })
   
 
-    app.post('/api/v1/posts', async (req, res) => {
+    app.post('/api/v1/posts', requireAuth,  async (req, res) => {
     try {
-      const post = await createPost(req.body)
+      const post = await createPost(req.auth.sub,req.body)
       return res.json(post)
     } catch (err) {
       console.error('error creating post', err)
