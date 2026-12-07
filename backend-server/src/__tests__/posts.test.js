@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { describe, expect, test, beforeEach } from "@jest/globals";
+import { describe, expect, test, beforeAll } from "@jest/globals";
 import {
   createPost,
   listAllPosts,
@@ -8,25 +8,37 @@ import {
 } from "../services/posts.js";
 import { Post } from "../db/models/posts.js";
 
-const samplePosts = [
-  { title: "Learning Redux", author: "Daniel Bugl", tags: ["redux"] },
-  { title: "Learn React Hooks", author: "Daniel Bugl", tags: ["react"] },
-  {
-    title: "Full-Stack React Projects",
-    author: "Daniel Bugl",
-    tags: ["react", "nodejs"],
-  },
-  { title: "Guide to TypeScript" },
-];
-
+import { createUser } from '../services/users.js'
+let testUser = null
 let createdSamplePosts = [];
-beforeEach(async () => {
-  await Post.deleteMany({});
-  createdSamplePosts = [];
-  for (const post of samplePosts) {
-    const createdPost = new Post(post);
-    createdSamplePosts.push(await createdPost.save());
-  }
+// const samplePosts = [
+//   { title: "Learning Redux", author: "Daniel Bugl", tags: ["redux"] },
+//   { title: "Learn React Hooks", author: "Daniel Bugl", tags: ["react"] },
+//   {
+//     title: "Full-Stack React Projects",
+//     author: "Daniel Bugl",
+//     tags: ["react", "nodejs"],
+//   },
+//   { title: "Guide to TypeScript" },
+// ];
+
+//let createdSamplePosts = [];
+
+
+beforeAll(async () => {
+  testUser = await createUser({ username: 'sample', password: 'user' })
+
+  
+ const  samplePosts = [
+    { title: 'Learning Redux', author: testUser._id, tags: ['redux'] },
+    { title: 'Learn React Hooks', author: testUser._id, tags: ['react'] },
+    {
+      title: 'Full-Stack React Projects',
+      author: testUser._id,
+      tags: ['react', 'nodejs'],
+    },
+  ]
+    createdSamplePosts = await Post.insertMany(samplePosts)
 });
 
 describe("listing posts", () => {
@@ -60,16 +72,15 @@ test("should take into account provided sorting options", async () => {
 });
 
 
-
 describe("creating posts", () => {
   test("with all parameters should succeed", async () => {
     const post = {
       title: "Hello Mongoose!",
-      author: "Huseyin Ergin",
+      author: testUser._id,
       contents: "This post is stored in a MongoDB database using Mongoose.",
       tags: ["mongoose", "mongodb"],
     };
-    const createdPost = await createPost(post);
+    const createdPost = await createPost(testUser._id, post);
     expect(createdPost._id).toBeInstanceOf(mongoose.Types.ObjectId);
     const foundPost = await Post.findById(createdPost._id);
     expect(foundPost).toEqual(expect.objectContaining(post));
@@ -77,14 +88,15 @@ describe("creating posts", () => {
     expect(foundPost.updatedAt).toBeInstanceOf(Date);
   }, 15000);
 
+
   test("without title should fail", async () => {
     const post = {
-      author: "Huseyin Ergin",
+      author: testUser.username,
       contents: "Post with no title",
       tags: ["empty"],
     };
     try {
-      await createPost(post);
+      await createPost(testUser._id,post);
     } catch (err) {
       expect(err).toBeInstanceOf(mongoose.Error.ValidationError);
       expect(err.message).toContain("`title` is required");
@@ -95,10 +107,11 @@ describe("creating posts", () => {
     const post = {
       title: "Only a title",
     };
-    const createdPost = await createPost(post);
+    const createdPost = await createPost(testUser._id,post);
     expect(createdPost._id).toBeInstanceOf(mongoose.Types.ObjectId);
   }, 15000);
 });
+
 
 // describe("getting a post", () => {
 //   test("should return the full post", async () => {
