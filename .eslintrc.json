@@ -40,4 +40,3 @@
 
 
 
-npm pkg set scripts.lint="eslint src" 
