@@ -25,3 +25,6 @@ export async function listPostsByTag(tags, options) {
   return await listPosts({ tags }, options);
 }
 
+export async function getPostById(postId) {
+  return await Post.findById(postId);
+}

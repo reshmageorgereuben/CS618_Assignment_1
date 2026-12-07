@@ -2,7 +2,7 @@ import {
   listAllPosts,
   listPostsByAuthor,
   listPostsByTag,
-  createPost
+  createPost,getPostById
 
 } from "../services/posts.js";
 
